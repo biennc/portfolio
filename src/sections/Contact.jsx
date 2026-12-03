@@ -13,12 +13,19 @@ const Contact = () => {
 
   const [form, setForm] = useState({ name: '', email: '', message: '' });
 
+  const isEmailConfigured = Boolean(
+    import.meta.env.VITE_APP_EMAILJS_SERVICE_ID &&
+      import.meta.env.VITE_APP_EMAILJS_TEMPLATE_ID &&
+      import.meta.env.VITE_APP_EMAILJS_PUBLIC_KEY,
+  );
+
   const handleChange = ({ target: { name, value } }) => {
     setForm({ ...form, [name]: value });
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (!isEmailConfigured) return;
     setLoading(true);
 
     emailjs
@@ -79,6 +86,15 @@ const Contact = () => {
             life, I’m here to help.
           </p>
 
+          {!isEmailConfigured && (
+            <p className="text-lg text-white-600 mt-3">
+              Contact form is not configured yet — please email me directly at{' '}
+              <a href="mailto:biennguyen3428@gmail.com" className="underline">
+                biennguyen3428@gmail.com
+              </a>
+            </p>
+          )}
+
           <form ref={formRef} onSubmit={handleSubmit} className="mt-12 flex flex-col space-y-7">
             <label className="space-y-3">
               <span className="field-label">Full Name</span>
@@ -88,6 +104,7 @@ const Contact = () => {
                 value={form.name}
                 onChange={handleChange}
                 required
+                disabled={!isEmailConfigured}
                 className="field-input"
                 placeholder="ex., John Doe"
               />
@@ -101,6 +118,7 @@ const Contact = () => {
                 value={form.email}
                 onChange={handleChange}
                 required
+                disabled={!isEmailConfigured}
                 className="field-input"
                 placeholder="ex., johndoe@gmail.com"
               />
@@ -113,13 +131,14 @@ const Contact = () => {
                 value={form.message}
                 onChange={handleChange}
                 required
+                disabled={!isEmailConfigured}
                 rows={5}
                 className="field-input"
                 placeholder="Share your thoughts or inquiries..."
               />
             </label>
 
-            <button className="field-btn" type="submit" disabled={loading}>
+            <button className="field-btn" type="submit" disabled={loading || !isEmailConfigured}>
               {loading ? 'Sending...' : 'Send Message'}
 
               <img src="/assets/arrow-up.png" alt="arrow-up" className="field-btn_arrow" />
